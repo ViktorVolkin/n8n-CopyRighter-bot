@@ -1,0 +1,7 @@
+{
+  "name": "installed-nodes",
+  "private": true,
+  "dependencies": {
+    "@mendable/n8n-nodes-firecrawl": "1.0.6"
+  }
+}

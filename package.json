@@ -1,0 +1,12 @@
+{
+	"name": "n8n",
+	"version": "1.0.0",
+	"scripts": {
+		"build": "docker build -t my-n8n-custom:v1 .",
+		"start": "docker run -d --name n8n-ai-bot -p 5678:5678 -v \"C:\\\\Рабочий стол без OneDrive\\\\n8n\\\\n8n_data:/home/node/.n8n\" --restart unless-stopped my-n8n-custom:v1",
+		"deploy": "chmod +x ./startWithTunnel.sh && bash ./startWithTunnel.sh"
+	},
+	"author": "",
+	"license": "ISC",
+	"description": ""
+}
