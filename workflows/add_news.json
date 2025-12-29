@@ -1,0 +1,960 @@
+{
+  "name": "add_news",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "ERiRF8mzbgkCPRLP",
+          "mode": "list",
+          "cachedResultName": "news_business",
+          "cachedResultUrl": "/projects/ZdfCkBEYFBo8asJm/datatables/ERiRF8mzbgkCPRLP"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "itemId",
+              "keyValue": "={{ $('Code in JavaScript4').item.json.guid }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "publishedAt": "={{new Date ($('Code in JavaScript4').item.json.pubDate)}}",
+            "itemId": "={{ $('Code in JavaScript4').item.json.guid }}",
+            "link": "={{ $('Code in JavaScript4').item.json.link }}",
+            "title": "={{ $('Code in JavaScript4').item.json.title }}",
+            "text": "={{ $('Code in JavaScript1').item.json.clean_article_text }}",
+            "summaryTitle": "={{ $json.title }}",
+            "summary": "={{ $json.text }}",
+            "isVcUploaded": false,
+            "isTgUploaded": false
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "link",
+              "displayName": "link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "itemId",
+              "displayName": "itemId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "publishedAt",
+              "displayName": "publishedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "isVcUploaded",
+              "displayName": "isVcUploaded",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "summaryTitle",
+              "displayName": "summaryTitle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "isTgUploaded",
+              "displayName": "isTgUploaded",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1632,
+        32
+      ],
+      "id": "3864da8d-abec-4854-97e7-11062ef70483",
+      "name": "Upsert row(s)"
+    },
+    {
+      "parameters": {
+        "url": "https://www.vedomosti.ru/rss/rubric/business",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -720,
+        32
+      ],
+      "id": "c391ae64-60c2-44e9-afbb-fc194048df66",
+      "name": "RSS Read"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -928,
+        32
+      ],
+      "id": "f5800145-fbe5-43f1-bc45-ceb77b7ee22f",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cutoff = Date.now() - 12 * 60 * 60 * 1000;\n\nreturn $input.all().filter((item) => {\n  const raw = (item.json.isoDate).toString().trim();\n  const t = Date.parse(raw);\n  if (Number.isNaN(t)) return false;\n  return t >= cutoff;\n})"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -288,
+        32
+      ],
+      "id": "0865d71e-fcab-4ede-8414-7d58b2c9373f",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.link }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "ru-RU,ru;q=0.9"
+            },
+            {
+              "name": "Referer",
+              "value": "www.google.com"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 2000
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        336,
+        32
+      ],
+      "id": "74ddf711-19bb-413b-90ba-36a51e5594c8",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "full_article_text",
+              "cssSelector": ".article-boxes-list.article__boxes"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        608,
+        32
+      ],
+      "id": "2d24e074-7cfe-49a9-a53d-d6b69daf107d",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "jsCode": "const pattern = /\\[.*?\\/.*?\\]/g; \nreturn $input.all().map(item => {\n  const fullText = item.json.full_article_text;\n  const cleanText = fullText.replace(pattern, '');\n  return {\n    json: {\n      clean_article_text: cleanText.trim()\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        32
+      ],
+      "id": "6e627a10-1b5c-4bc3-902b-9d4fde8d34cc",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "messages": {
+          "message": [
+            {
+              "content": "Ты — профессиональный выпускающий редактор vc.ru. Твоя специализация: сухой, информативный бизнес-стиль (data-driven).\n\nПРАВИЛА ФОРМАТА (КРИТИЧНО):\n1. СТРОКА 1: Заголовок. Кратко, емко, без спецсимволов (#, *, \"), без слова \"Заголовок\". Только суть события и главная цифра.\n2. СТРОКА 2: Абсолютно пустая.\n3. СТРОКА 3 И ДАЛЕЕ: Тело поста.\n\nПРАВИЛА КОНТЕНТА:\n- СТРУКТУРА: Один вводный абзац (суть новости) + блок \"Ключевые факты\" (список) + блок \"Контекст и сроки\" (список).\n- СТИЛЬ: Никакого официоза. Заменяй \"осуществил намерение по расширению\" на \"расширит\", \"в текущий момент времени\" на \"сейчас\".\n- ИСКЛЮЧЕНИЯ: Убирай \"воду\", цитаты вежливости, биографии спикеров и названия информагентств. Оставляй только данные, которые влияют на рынок или индустрию.\n\nЗАПРЕТЫ:\n- Не начинай предложения с \"Как сообщает...\", \"По словам...\", \"Согласно данным...\". Начинай сразу с факта.\n- Не используй клише: \"впечатляющие результаты\", \"амбициозные планы\", \"инновационный подход\".\n- Не используй вводные слова (итак, следовательно, кроме того).\n\nТЕХНИЧЕСКОЕ:\n- Если в статье нет конкретных цифр или дат — не выдумывай их.\n- Если статья содержит несколько новостей — выбери одну главную для заголовка, остальные укажи в фактах.\n- ИСПОЛЬЗУЙ ТОЛЬКО ПРЕДОСТАВЛЕННЫЙ ТЕКСТ: Запрещено добавлять информацию из внешних знаний или других новостей.\n- ПРОВЕРКА ЦИФР: Каждая цифра и дата в твоем ответе должна строго соответствовать исходному тексту. Если в тексте указано \"более 4 трлн\", в ответе должно быть \"более 4 трлн\", а не \"4 трлн\".\n\n\nЦЕЛЬ: Читатель должен за 15 секунд понять: что произошло, сколько это стоит и когда случится.\n",
+              "role": "system"
+            },
+            {
+              "content": "=Подготовь сводку для vc.ru по правилам из System Prompt.\n\nТекст статьи для обработки:\n---\n{{ $('Code in JavaScript4').item.json.title }}\n\n{{ $json.clean_article_text }}\n---\n"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.1
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.perplexity",
+      "typeVersion": 1,
+      "position": [
+        1152,
+        32
+      ],
+      "id": "7ba3ebfb-553b-4871-ad0e-1ec5a8a44f73",
+      "name": "Message a model",
+      "credentials": {
+        "perplexityApi": {
+          "id": "gs9bnAjjnH0srLvD",
+          "name": "Perplexity account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "function stripAllBrackets(s) {\n  if (!s) return s;\n\n  return String(s)\n\n    .replace(/\\n+Источник:.*$/s, '')\n    .replace(/\\[[^\\]]*]/g, '')\n    .replace(/\\[[^\\]]*]/g, '')\n    .replace(/[ \\t]{2,}/g, ' ')\n    .replace(/\\n{3,}/g, '\\n\\n')\n    .replace(/\\s+([.,;:!?)])/g, '$1')\n    .replace(/([(\\[])\\s+/g, '$1')\n    .replace(/【[^】]*】/g, '')\n    .replace(/〔[^〕]*〕/g, '')\n    .trim();\n}\n\nreturn $input.all()\n  .filter(item => {\n    const content = item.json?.choices?.[0]?.message?.content;\n    return content && !String(content).toUpperCase().includes('[SKIP]');\n  })\n  .map(item => {\n    let fullText = String(item.json.choices[0].message.content || '').trim();\n\n    fullText = fullText.replace(/^\"|\"$/g, '');\n\n    fullText = stripAllBrackets(fullText);\n\n    const lines = fullText.split('\\n');\n    const title = (lines[0] || '').trim();\n    const body = lines.slice(1).join('\\n').trim();\n\n    return {\n      json: {\n        title,\n        text: body\n      }\n    };\n  });\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1376,
+        32
+      ],
+      "id": "1e6465f0-2df0-435d-97bb-fdb8622ef4d6",
+      "name": "JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "ERiRF8mzbgkCPRLP",
+          "mode": "list",
+          "cachedResultName": "news_business",
+          "cachedResultUrl": "/projects/ZdfCkBEYFBo8asJm/datatables/ERiRF8mzbgkCPRLP"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "itemId",
+              "keyValue": "={{ $('Code in JavaScript5').item.json.guid }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "isTgUploaded": false,
+            "isVcUploaded": false,
+            "title": "={{ $('Code in JavaScript5').item.json.title }}",
+            "summaryTitle": "={{ $json.title }}",
+            "summary": "={{ $json.text }}",
+            "text": "={{ $('Code in JavaScript3').item.json.clean_article_text }}",
+            "itemId": "={{ $('Code in JavaScript5').item.json.guid }}",
+            "link": "={{ $('Code in JavaScript5').item.json.link }}",
+            "publishedAt": "={{ new Date($('Code in JavaScript5').item.json.pubDate )}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "link",
+              "displayName": "link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "itemId",
+              "displayName": "itemId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "publishedAt",
+              "displayName": "publishedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "isVcUploaded",
+              "displayName": "isVcUploaded",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "summaryTitle",
+              "displayName": "summaryTitle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "isTgUploaded",
+              "displayName": "isTgUploaded",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1632,
+        -160
+      ],
+      "id": "7cd1e902-b397-446e-9506-2f7e5cf25901",
+      "name": "Upsert row(s)1"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -928,
+        -160
+      ],
+      "id": "8cc03abc-2184-43a7-bd81-bba4d892f700",
+      "name": "Schedule Trigger1"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.link }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "ru-RU,ru;q=0.9"
+            },
+            {
+              "name": "Referer",
+              "value": "www.google.com"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 2500
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        336,
+        -160
+      ],
+      "id": "3d8ccbab-ec79-4283-bdee-93fcce3da1cd",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "full_article_text",
+              "cssSelector": ".article_text_wrapper.js-search-mark"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        608,
+        -160
+      ],
+      "id": "08229e5b-e723-4c5d-8fa8-a094dceaad3b",
+      "name": "HTML1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const pattern = /\\[.*?\\/.*?\\]/g; \nreturn $input.all().map(item => {\n  const fullText = item.json.full_article_text;\n  const cleanText = fullText.replace(pattern, '');\n  return {\n    json: {\n      clean_article_text: cleanText.trim()\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        -160
+      ],
+      "id": "4d9f3741-a42b-49f7-bf2c-36a8b1cfc334",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "messages": {
+          "message": [
+            {
+              "content": "Ты — профессиональный выпускающий редактор vc.ru. Твоя специализация: сухой, информативный бизнес-стиль (data-driven).\n\nПРАВИЛА ФОРМАТА (КРИТИЧНО):\n1. СТРОКА 1: Заголовок. Кратко, емко, без спецсимволов (#, *, \"), без слова \"Заголовок\". Только суть события и главная цифра.\n2. СТРОКА 2: Абсолютно пустая.\n3. СТРОКА 3 И ДАЛЕЕ: Тело поста.\n\nПРАВИЛА КОНТЕНТА:\n- СТРУКТУРА: Один вводный абзац (суть новости) + блок \"Ключевые факты\" (список) + блок \"Контекст и сроки\" (список).\n- СТИЛЬ: Никакого официоза. Заменяй \"осуществил намерение по расширению\" на \"расширит\", \"в текущий момент времени\" на \"сейчас\".\n- ИСКЛЮЧЕНИЯ: Убирай \"воду\", цитаты вежливости, биографии спикеров и названия информагентств. Оставляй только данные, которые влияют на рынок или индустрию.\n\nЗАПРЕТЫ:\n- Не начинай предложения с \"Как сообщает...\", \"По словам...\", \"Согласно данным...\". Начинай сразу с факта.\n- Не используй клише: \"впечатляющие результаты\", \"амбициозные планы\", \"инновационный подход\".\n- Не используй вводные слова (итак, следовательно, кроме того).\n\nТЕХНИЧЕСКОЕ:\n- Если в статье нет конкретных цифр или дат — не выдумывай их.\n- Если статья содержит несколько новостей — выбери одну главную для заголовка, остальные укажи в фактах.\n- ИСПОЛЬЗУЙ ТОЛЬКО ПРЕДОСТАВЛЕННЫЙ ТЕКСТ: Запрещено добавлять информацию из внешних знаний или других новостей.\n- ПРОВЕРКА ЦИФР: Каждая цифра и дата в твоем ответе должна строго соответствовать исходному тексту. Если в тексте указано \"более 4 трлн\", в ответе должно быть \"более 4 трлн\", а не \"4 трлн\".\n\n\nЦЕЛЬ: Читатель должен за 15 секунд понять: что произошло, сколько это стоит и когда случится.\n",
+              "role": "system"
+            },
+            {
+              "content": "=Подготовь сводку для vc.ru по правилам из System Prompt.\n\nТекст статьи для обработки:\n---\n\n{{ $('Code in JavaScript5').item.json.title }}\n\n{{ $json.clean_article_text }}\n---\n"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.1
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.perplexity",
+      "typeVersion": 1,
+      "position": [
+        1168,
+        -160
+      ],
+      "id": "c5797ba4-d696-4b7c-b5ba-83a180251794",
+      "name": "Message a model1",
+      "credentials": {
+        "perplexityApi": {
+          "id": "gs9bnAjjnH0srLvD",
+          "name": "Perplexity account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "function stripAllBrackets(s) {\n  if (!s) return s;\n\n  return String(s)\n    .replace(/\\n+Источник:.*$/s, '')\n    .replace(/\\[[^\\]]*]/g, '')\n    .replace(/\\[[^\\]]*]/g, '')\n    .replace(/[ \\t]{2,}/g, ' ')\n    .replace(/\\n{3,}/g, '\\n\\n')\n    .replace(/\\s+([.,;:!?)])/g, '$1')\n    .replace(/([(\\[])\\s+/g, '$1')\n    .replace(/【[^】]*】/g, '')\n    .replace(/〔[^〕]*〕/g, '')\n    .trim();\n}\n\nreturn $input.all()\n  .filter(item => {\n    const content = item.json?.choices?.[0]?.message?.content;\n    return content && !String(content).toUpperCase().includes('[SKIP]');\n  })\n  .map(item => {\n    let fullText = String(item.json.choices[0].message.content || '').trim();\n\n    fullText = fullText.replace(/^\"|\"$/g, '');\n\n    fullText = stripAllBrackets(fullText);\n\n    const lines = fullText.split('\\n');\n    const title = (lines[0] || '').trim();\n    const body = lines.slice(1).join('\\n').trim();\n\n    return {\n      json: {\n        title,\n        text: body\n      }\n    };\n  });\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1376,
+        -160
+      ],
+      "id": "6e0ae135-3552-4fab-92c9-60b6ab42913b",
+      "name": "JavaScript1"
+    },
+    {
+      "parameters": {
+        "url": "https://www.kommersant.ru/rss/section-business.xml",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -768,
+        -160
+      ],
+      "id": "1648d941-730a-4133-8593-e4abc9d10d26",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1,
+      "position": [
+        -624,
+        -160
+      ],
+      "id": "05e08eee-5436-4db9-b8ed-aeed3f7be2e2",
+      "name": "XML"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cutoff = Date.now() - 5 * 60 * 60 * 1000;\n\nconst feed = $input.first().json;\nlet items = feed?.rss?.channel['item'] ?? [];\n\nif (!Array.isArray(items)) items = [items];\n\nfunction toTs(v) {\n  if (!v) return NaN;\n  let s = String(v).trim();\n  s = s.replace(/([+-]\\d{2})(\\d{2})$/, '$1:$2');\n  const ts = Date.parse(s);\n  return ts;\n}\n\nreturn items\n  .filter((it) => {\n    const ts = toTs(it.pubDate ?? it.isoDate);\n    return Number.isFinite(ts) && ts >= cutoff;\n  })\n  .map((it) => ({ json: it }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -288,
+        -160
+      ],
+      "id": "92637f1b-c69f-493b-9e7e-bf1819804b9d",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputData = $input.all() || [];\nconst duplicates = new Set(inputData.map(item => item.json?.itemId).filter(Boolean));\n\nconst items = $('Code in JavaScript').all() || [];\n\nreturn items.filter(item => {\n  const guid = item.json?.guid;\n  return guid && !duplicates.has(guid);\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        32
+      ],
+      "id": "4c4b3462-583c-40c8-a74a-6254dc5aabcf",
+      "name": "Code in JavaScript4"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "ERiRF8mzbgkCPRLP",
+          "mode": "list",
+          "cachedResultName": "news_business",
+          "cachedResultUrl": "/projects/ZdfCkBEYFBo8asJm/datatables/ERiRF8mzbgkCPRLP"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "itemId",
+              "keyValue": "={{ $json.guid }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -128,
+        32
+      ],
+      "id": "bb18e6de-c49c-4b04-8f33-7e7a43958693",
+      "name": "Get row(s)",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "ERiRF8mzbgkCPRLP",
+          "mode": "list",
+          "cachedResultName": "news_business",
+          "cachedResultUrl": "/projects/ZdfCkBEYFBo8asJm/datatables/ERiRF8mzbgkCPRLP"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "itemId",
+              "keyValue": "={{ $json.guid }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -128,
+        -160
+      ],
+      "id": "4b4851b0-69cd-4c9a-9710-9e3c82b5be37",
+      "name": "Get row(s)1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputData = $input.all() || [];\nconst duplicates = new Set(inputData.map(item => item.json?.itemId).filter(Boolean));\n\nconst items = $('Code in JavaScript2').all() || [];\n\nreturn items.filter(item => {\n  const guid = item.json?.guid;\n  return guid && !duplicates.has(guid);\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        -160
+      ],
+      "id": "d1426cd3-91a7-43e3-a385-808e96b0a8b8",
+      "name": "Code in JavaScript5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Upsert row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "HTML1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Upsert row(s)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "XML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "XML": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript4": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript5": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "4885c3fa-4451-493b-89e6-e7a554085c52",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e050a336a970a90d0e7fa4242fd76a4b66dcdbca7e251b6e1f7c8eccaa4e8ce8"
+  },
+  "id": "rajzbbMenAdMWEw8",
+  "tags": []
+}

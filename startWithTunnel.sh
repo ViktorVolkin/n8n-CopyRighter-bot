@@ -28,7 +28,7 @@ docker run -d \
   --name n8n-ai-bot \
   -p 5678:5678 \
   -e WEBHOOK_URL="$EXT_URL/" \
-  -v "C:\\\\Рабочий стол без OneDrive\\\\n8n\\\\n8n_data:/home/node/.n8n" \
+  -v "ЗДЕСЬ ПУТЬ НЕ ЗАБУДЬТЕ ПОСТАВИТЬ НОРМАЛЬНЫЙ" \ 
   --restart unless-stopped \
   my-n8n-custom:v1
 
